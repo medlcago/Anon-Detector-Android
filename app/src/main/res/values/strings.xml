@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">AnonDetector</string>
+
+    <string name="title_detector">Anonymizer Detector</string>
+    <string name="subtitle_detector">VPN / Proxy / Tor detection</string>
+
+    <string name="status_idle">Idle</string>
+    <string name="status_checking">Checking...</string>
+
+    <string name="status_clean">✅ Clean Connection</string>
+    <string name="status_detected">⚠️ Anonymizer Detected</string>
+    <string name="status_error">❌ Error</string>
+
+    <string name="btn_run_detection">Run Detection</string>
+
+    <string name="confidence_template">Confidence: %1$d%%</string>
+    <string name="categories_none">Categories: none</string>
+    <string name="categories_template">Categories: %1$s</string>
+
+    <string name="technical_details">=== Technical Details ===</string>
+
+</resources>
