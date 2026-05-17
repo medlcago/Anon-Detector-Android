@@ -3,12 +3,14 @@ package com.example.detector.checkers
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import com.example.detector.model.DetectionResult
 
 abstract class BaseChecker(protected val context: Context) {
     abstract fun check(): DetectionResult
     protected val packageManager get(): PackageManager = context.packageManager
     protected val contentResolver get(): ContentResolver = context.contentResolver
+    protected val connectivityManager get(): ConnectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     /**
      * Общий метод расчета уверенности на основе списка сигналов.

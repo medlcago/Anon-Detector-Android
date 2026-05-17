@@ -16,6 +16,7 @@ internal class ProxyChecker(context: Context) : BaseChecker(context) {
             "org.torproject.torbrowser",
             "org.torproject.torbrowser_alpha"
         )
+
         private val PSIPHON_PACKAGES = listOf(
             "com.psiphon3",
             "com.psiphon3.subscription",
@@ -28,7 +29,6 @@ internal class ProxyChecker(context: Context) : BaseChecker(context) {
         // 60577 - специфичный порт Psiphon Core
         private val PSIPHON_PORTS = listOf(1080, 8080, 443, 60577)
 
-        // Дополнительные порты локальных прокси (Hiddify, v2rayNG, Sing-box и др.) ---
         private val ADDITIONAL_PROXY_PORTS = listOf(
             12334,  // Hiddify (mixed)
             12337,  // Hiddify
@@ -40,6 +40,7 @@ internal class ProxyChecker(context: Context) : BaseChecker(context) {
             1081   // Альтернативный SOCKS5
         )
 
+        private const val LOCALHOST = "127.0.0.1"
         private const val SOCKET_TIMEOUT_MS = 250
     }
 
@@ -197,7 +198,7 @@ internal class ProxyChecker(context: Context) : BaseChecker(context) {
 
     private fun checkPorts(ports: List<Int>): List<Int> =
         ports.filter { port ->
-            isPortOpen("127.0.0.1", port, SOCKET_TIMEOUT_MS)
+            isPortOpen(port)
         }
 
     private fun checkOrbotVpnService(): Boolean {
@@ -210,10 +211,10 @@ internal class ProxyChecker(context: Context) : BaseChecker(context) {
         }
     }
 
-    private fun isPortOpen(host: String, port: Int, timeoutMs: Int): Boolean {
+    private fun isPortOpen(port: Int): Boolean {
         return try {
             Socket().use { socket ->
-                socket.connect(InetSocketAddress(host, port), timeoutMs)
+                socket.connect(InetSocketAddress(LOCALHOST, port), SOCKET_TIMEOUT_MS)
                 true
             }
         } catch (_: Exception) {

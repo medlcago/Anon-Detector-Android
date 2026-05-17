@@ -1,13 +1,10 @@
 package com.example.detector.checkers
 
-import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings
-import androidx.annotation.RequiresPermission
 import com.example.detector.model.DetectionCategory
 import com.example.detector.model.DetectionResult
 import java.net.NetworkInterface
@@ -46,7 +43,6 @@ internal class VpnChecker(context: Context) : BaseChecker(context) {
         )
     }
 
-    @RequiresPermission(Manifest.permission.ACCESS_NETWORK_STATE)
     override fun check(): DetectionResult {
         val details = mutableMapOf<String, Any>()
         val categories = mutableSetOf<DetectionCategory>()
@@ -101,12 +97,10 @@ internal class VpnChecker(context: Context) : BaseChecker(context) {
         )
     }
 
-    @RequiresPermission(Manifest.permission.ACCESS_NETWORK_STATE)
     private fun hasActiveVpnTransport(): Boolean {
         return try {
-            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val network = cm.activeNetwork ?: return false
-            val caps = cm.getNetworkCapabilities(network) ?: return false
+            val network = connectivityManager.activeNetwork ?: return false
+            val caps = connectivityManager.getNetworkCapabilities(network) ?: return false
             caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
         } catch (_: Exception) {
             false
@@ -115,17 +109,16 @@ internal class VpnChecker(context: Context) : BaseChecker(context) {
 
     private fun checkVpnCapabilityAlternative(): Boolean {
         return try {
-            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val activeNetwork = cm.activeNetwork ?: return false
+            val activeNetwork = connectivityManager.activeNetwork ?: return false
 
-            val linkProperties = cm.getLinkProperties(activeNetwork)
+            val linkProperties = connectivityManager.getLinkProperties(activeNetwork)
             val interfaceName = linkProperties?.interfaceName?.lowercase() ?: ""
 
             val hasVpnInterfaceName = VPN_INTERFACE_KEYWORDS.any { keyword ->
-                interfaceName.contains(keyword)
+                interfaceName.contains(keyword, ignoreCase = true)
             }
 
-            val caps = cm.getNetworkCapabilities(activeNetwork)
+            val caps = connectivityManager.getNetworkCapabilities(activeNetwork)
             val hasMissingVpnCapability =
                 caps != null && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
 

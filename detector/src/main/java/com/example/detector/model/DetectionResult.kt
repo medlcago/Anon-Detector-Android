@@ -6,12 +6,6 @@ data class DetectionResult(
     val details: Map<String, Any> = emptyMap(),
     val confidence: Float = 0f  // 0.0 - 1.0
 ) {
-    companion object {
-        fun clean() = DetectionResult(
-            isAnonymizerDetected = false,
-            confidence = 0f
-        )
-    }
 
     override fun toString(): String = buildString {
         appendLine("=== Detection Result ===")
