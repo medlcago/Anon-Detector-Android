@@ -54,9 +54,9 @@ class MainActivity : AppCompatActivity() {
             try {
 
                 val result =
-                    AnonymizerDetector(applicationContext).detect()
+                    AnonymizerDetector(applicationContext).detect(homeCountryCode = "RU")
 
-                val detected = result.isAnonymizerDetected
+                val detected = result.detected
 
                 tvStatus.text =
                     if (detected)

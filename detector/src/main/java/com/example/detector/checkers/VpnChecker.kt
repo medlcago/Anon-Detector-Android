@@ -90,7 +90,7 @@ internal class VpnChecker(context: Context) : BaseChecker(context) {
 
         val confidence = calculateConfidence(signals)
         return DetectionResult(
-            isAnonymizerDetected = confidence >= 0.5f,
+            detected = confidence >= 0.5f,
             categories = categories,
             details = details,
             confidence = confidence

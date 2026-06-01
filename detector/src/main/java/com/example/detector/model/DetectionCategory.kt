@@ -7,4 +7,5 @@ enum class DetectionCategory {
     ORBOT,
     PSIPHON,
     TOR,
+    GEO_ANOMALY
 }

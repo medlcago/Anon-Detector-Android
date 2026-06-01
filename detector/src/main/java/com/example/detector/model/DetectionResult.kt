@@ -1,7 +1,7 @@
 package com.example.detector.model
 
 data class DetectionResult(
-    val isAnonymizerDetected: Boolean,
+    val detected: Boolean,
     val categories: Set<DetectionCategory> = emptySet(),
     val details: Map<String, Any> = emptyMap(),
     val confidence: Float = 0f  // 0.0 - 1.0
@@ -9,7 +9,7 @@ data class DetectionResult(
 
     override fun toString(): String = buildString {
         appendLine("=== Detection Result ===")
-        appendLine("Detected   : $isAnonymizerDetected")
+        appendLine("Detected   : $detected")
         appendLine("Confidence : ${"%.0f".format(confidence * 100)}%")
         appendLine("Categories : ${categories.joinToString()}")
         appendLine("Details    :")
