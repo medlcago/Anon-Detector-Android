@@ -20,29 +20,42 @@ class AnonymizerDetector(
     suspend fun detect(homeCountryCode: String): DetectionResult = withContext(Dispatchers.IO) {
         val vpnDeferred = async { VpnChecker(context).check() }
         val proxyDeferred = async { ProxyChecker(context).check() }
-        val geoIPChecker = async { GeoIPChecker(context, ipAPI, homeCountryCode).check() }
+        val geoIPDeferred = async { GeoIPChecker(context, ipAPI, homeCountryCode).check() }
 
         val results = listOf(
             vpnDeferred.await(),
             proxyDeferred.await(),
-            geoIPChecker.await()
+            geoIPDeferred.await()
         )
 
-        mergeResults(results)
+        val validResults = results.filter { it.valid }
+
+        if (validResults.isEmpty()) {
+            return@withContext DetectionResult(
+                detected = false,
+                details = mapOf(
+                    "error" to "All checks failed",
+                ),
+            )
+        }
+
+        mergeResults(validResults)
     }
 
 
     private fun mergeResults(results: List<DetectionResult>): DetectionResult {
         val allCategories = results.flatMap { it.categories }.toSet()
         val allDetails = results.fold(mutableMapOf<String, Any>()) { acc, r ->
-            acc.apply { putAll(r.details) }
+            acc.apply {
+                putAll(r.details)
+                put("active_checkers", results.map { it.checkerName })
+            }
         }
 
         val confidence = if (results.isEmpty()) 0f
         else results.sumOf { it.confidence.toDouble() }.toFloat() / results.size
 
-        val detected = results.any { it.detected }
-                || confidence > 0.35f
+        val detected = results.any { it.detected } || confidence > 0.35f
 
         return DetectionResult(
             detected = detected,

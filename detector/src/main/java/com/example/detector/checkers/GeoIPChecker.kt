@@ -11,21 +11,41 @@ internal class GeoIPChecker(
     private val homeCountryCode: String = "RU"
 ) : BaseChecker(context) {
     override fun check(): DetectionResult {
+        if (!isNetworkAvailable()) {
+            return DetectionResult(
+                detected = false,
+                confidence = 0f,
+                details = mapOf("error" to "Network unavailable"),
+                valid = false,
+                checkerName = this.javaClass.simpleName
+            )
+        }
+
         try {
             val homeCountry = homeCountryCode.uppercase()
             if (homeCountry.isBlank()) {
                 return DetectionResult(
                     detected = false,
                     confidence = 0f,
-                    details = mapOf(
-                        "reason" to "home country code unavailable"
-                    )
+                    details = mapOf("error" to "Home country code unavailable"),
+                    valid = false,
+                    checkerName = this.javaClass.simpleName
                 )
             }
 
             val ipInfo = ipApi.getCurrentIpInfo()
-            val ipCountry = ipInfo.countryCode.uppercase()
 
+            if (ipInfo.ip.isBlank() || ipInfo.countryCode.isBlank()) {
+                return DetectionResult(
+                    detected = false,
+                    confidence = 0f,
+                    details = mapOf("error" to "Invalid IP info received"),
+                    valid = false,
+                    checkerName = this.javaClass.simpleName
+                )
+            }
+
+            val ipCountry = ipInfo.countryCode.uppercase()
             val mismatch = homeCountry != ipCountry
 
             return DetectionResult(
@@ -36,17 +56,28 @@ internal class GeoIPChecker(
                     "homeCountry" to homeCountry,
                     "ipCountry" to ipCountry,
                     "ip" to ipInfo.ip
-                )
+                ),
+                valid = true,
+                checkerName = this.javaClass.simpleName
             )
         } catch (e: Exception) {
             return DetectionResult(
                 detected = false,
                 confidence = 0f,
                 details = mapOf(
-                    "IpCountryChecker error" to (e.message ?: "unknown")
-                )
+                    "error" to "IpCountryChecker error: ${e.message}"
+                ),
+                valid = false,
+                checkerName = this.javaClass.simpleName
             )
         }
+    }
 
+    private fun isNetworkAvailable(): Boolean {
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+
+        return capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 }

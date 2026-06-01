@@ -129,7 +129,8 @@ internal class ProxyChecker(context: Context) : BaseChecker(context) {
             detected = confidence >= 0.5f,
             categories = categories,
             details = details,
-            confidence = confidence
+            confidence = confidence,
+            checkerName = this.javaClass.simpleName
         )
     }
 
